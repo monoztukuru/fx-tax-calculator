@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FX税金かんたん計算ツール</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans JP',sans-serif;background:#0f0f0f;color:#e8e4dc;min-height:100vh;padding:20px 14px;}
+h1{font-size:14px;letter-spacing:0.2em;color:#c8a96e;font-weight:500;margin-bottom:2px;}
+.subtitle{font-size:10px;color:#555;letter-spacing:0.1em;margin-bottom:16px;}
+.mode-tabs{display:flex;gap:4px;margin-bottom:14px;}
+.mode-tab{flex:1;padding:8px;font-size:11px;border:1px solid #2a2a2a;background:#161616;color:#666;cursor:pointer;border-radius:2px;text-align:center;transition:all .2s;font-family:'Noto Sans JP',sans-serif;}
+.mode-tab.active{background:#c8a96e;color:#0f0f0f;border-color:#c8a96e;font-weight:700;}
+.broker-tabs{display:flex;gap:4px;margin-bottom:12px;}
+.btab{padding:6px 12px;font-size:11px;border:1px solid #2a2a2a;background:#161616;color:#666;cursor:pointer;border-radius:2px;transition:all .2s;font-family:'Noto Sans JP',sans-serif;}
+.btab.active{background:#222;color:#c8a96e;border-color:#c8a96e;}
+.info-box{background:#161616;border:1px solid #2a2a2a;border-left:3px solid #c8a96e;padding:10px 12px;margin-bottom:14px;font-size:11px;line-height:1.7;color:#888;}
+.info-box strong{color:#c8a96e;}
+.section{margin-bottom:12px;}
+.section-title{font-size:10px;letter-spacing:0.14em;color:#c8a96e;font-weight:700;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #2a2a2a;}
+.input-label{font-size:10px;color:#777;margin-bottom:5px;letter-spacing:0.08em;}
+.input-row{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.amt{flex:1;background:#161616;border:1px solid #333;color:#e8e4dc;font-family:'DM Mono',monospace;font-size:15px;padding:9px 12px;outline:none;border-radius:2px;transition:border .2s;width:100%;}
+.amt:focus{border-color:#c8a96e;}
+.unit{font-size:11px;color:#555;flex-shrink:0;}
+.note{font-size:10px;color:#444;margin-top:-4px;margin-bottom:6px;}
+.month-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;}
+.month-item{background:#161616;border:1px solid #222;padding:7px 9px;border-radius:2px;}
+.month-label{font-size:10px;color:#666;margin-bottom:3px;}
+.month-input{width:100%;background:transparent;border:none;border-bottom:1px solid #2a2a2a;color:#e8e4dc;font-family:'DM Mono',monospace;font-size:12px;padding:2px 0;outline:none;}
+.month-input.pos{color:#5ab87a;}
+.month-input.neg{color:#e05555;}
+.month-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:10px;}
+.mscard{background:#161616;border:1px solid #222;padding:8px;text-align:center;}
+.mscard-label{font-size:9px;color:#666;margin-bottom:4px;}
+.mscard-val{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;}
+.result-big{background:#161616;border:1px solid #c8a96e;padding:14px;margin-bottom:10px;text-align:center;}
+.rb-label{font-size:10px;letter-spacing:0.14em;color:#888;margin-bottom:6px;}
+.rb-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:700;color:#5ab87a;}
+.rb-sub{font-size:10px;color:#555;margin-top:4px;}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.rc{background:#161616;border:1px solid #2a2a2a;padding:10px;}
+.rc-label{font-size:9px;letter-spacing:0.1em;color:#777;margin-bottom:5px;}
+.rc-val{font-family:'DM Mono',monospace;font-size:14px;}
+.rc-val.tax{color:#e05555;}
+.rc-val.gold{color:#c8a96e;}
+.rc-val.net{color:#5ab87a;}
+.rc-sub{font-size:9px;color:#444;margin-top:2px;}
+.breakdown{background:#161616;border:1px solid #2a2a2a;padding:12px;margin-bottom:10px;}
+.bd-title{font-size:9px;letter-spacing:0.14em;color:#666;margin-bottom:8px;}
+.bd-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #1a1a1a;font-size:11px;}
+.bd-row:last-child{border-bottom:none;}
+.bd-row.total{border-top:1px solid #333;margin-top:4px;padding-top:8px;}
+.bd-label{color:#888;}
+.bd-val{font-family:'DM Mono',monospace;color:#ccc;}
+.bd-val.red{color:#e05555;}
+.bd-val.green{color:#5ab87a;}
+.warn{background:#1a1208;border:1px solid #3a2a10;padding:10px 12px;font-size:11px;line-height:1.7;color:#a0845a;margin-bottom:10px;}
+.warn strong{color:#c8a96e;}
+.steps{background:#161616;border:1px solid #2a2a2a;padding:12px;}
+.steps-title{font-size:9px;letter-spacing:0.14em;color:#666;margin-bottom:8px;}
+.step-row{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid #1a1a1a;font-size:11px;line-height:1.6;}
+.step-row:last-child{border-bottom:none;}
+.step-num{width:18px;height:18px;background:#c8a96e;color:#0f0f0f;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.step-text{color:#999;}
+.step-text strong{color:#ccc;}
+.salary-section{display:none;}
+</style>
+</head>
+<body>
+<h1>FX TAX CALCULATOR</h1>
+<div class="subtitle">国内・海外ブローカー対応 ／ 給与合算・年間・月間</div>
+<div class="mode-tabs">
+  <div class="mode-tab active" onclick="setMode('annual')">年間モード</div>
+  <div class="mode-tab" onclick="setMode('monthly')">月間モード</div>
+</div>
+<div class="broker-tabs">
+  <div class="btab active" onclick="setBroker('domestic')">国内ブローカー</div>
+  <div class="btab" onclick="setBroker('overseas')">海外ブローカー（XMなど）</div>
+</div>
+<div class="info-box" id="infoBox"></div>
+<div id="annualMode">
+  <div class="section">
+    <div class="section-title">FX 損益</div>
+    <div class="input-label">年間FX利益（円）</div>
+    <div class="input-row">
+      <input class="amt" id="profitInput" type="number" placeholder="0" oninput="calculate()" min="0">
+      <span class="unit">円</span>
+    </div>
+    <div class="input-label">経費・損失繰越（円）</div>
+    <input class="amt" id="deductionInput" type="number" placeholder="0" oninput="calculate()" min="0">
+    <div class="note">VPS代・書籍・セミナー代・前年損失繰越など</div>
+  </div>
+</div>
+<div id="monthlyMode" style="display:none;">
+  <div class="section">
+    <div class="section-title">FX 月別損益</div>
+    <div class="month-grid" id="monthGrid"></div>
+    <div class="month-summary">
+      <div class="mscard"><div class="mscard-label">合計損益</div><div class="mscard-val" style="color:#c8a96e" id="monthTotal">¥0</div></div>
+      <div class="mscard"><div class="mscard-label">勝ち月</div><div class="mscard-val" style="color:#5ab87a" id="winMonths">0ヶ月</div></div>
+      <div class="mscard"><div class="mscard-label">負け月</div><div class="mscard-val" style="color:#e05555" id="loseMonths">0ヶ月</div></div>
+    </div>
+    <div class="input-label">経費・損失繰越（円）</div>
+    <input class="amt" id="deductionInput2" type="number" placeholder="0" oninput="calculate()" min="0">
+    <div class="note">VPS代・書籍・セミナー代など</div>
+  </div>
+</div>
+<div class="section salary-section" id="salarySection">
+  <div class="section-title">給与所得（兼業の方）</div>
+  <div class="input-label">年収（額面・円）</div>
+  <div class="input-row">
+    <input class="amt" id="salaryInput" type="number" placeholder="0" oninput="calculate()" min="0">
+    <span class="unit">円</span>
+  </div>
+  <div class="note">源泉徴収票の「支払金額」を入力してください</div>
+  <div class="input-label">源泉徴収済み所得税（円）※わかる場合</div>
+  <input class="amt" id="withheldInput" type="number" placeholder="0" oninput="calculate()" min="0">
+  <div class="note">源泉徴収票の「源泉徴収税額」を入力（追加納税額の計算に使用）</div>
+</div>
+<div class="result-big">
+  <div class="rb-label">手取り（税引後・合計）</div>
+  <div class="rb-val" id="netTotal">¥0</div>
+  <div class="rb-sub" id="netSub">FX利益から税金を差し引いた手取り額</div>
+</div>
+<div class="result-grid">
+  <div class="rc"><div class="rc-label">課税対象FX利益</div><div class="rc-val gold" id="taxableAmount">¥0</div><div class="rc-sub">利益 − 経費・繰越</div></div>
+  <div class="rc"><div class="rc-label">実効税率</div><div class="rc-val gold" id="taxRate">20.315%</div><div class="rc-sub" id="taxRateSub">申告分離課税</div></div>
+  <div class="rc"><div class="rc-label">FXにかかる税金</div><div class="rc-val tax" id="totalTax">¥0</div><div class="rc-sub">納税必要額</div></div>
+  <div class="rc" id="addTaxCard" style="display:none;"><div class="rc-label">追加納税額</div><div class="rc-val tax" id="addTax">¥0</div><div class="rc-sub">確定申告で納める額</div></div>
+</div>
+<div class="breakdown" id="breakdownSection" style="display:none;">
+  <div class="bd-title">BREAKDOWN — 税金内訳</div>
+  <div class="bd-row" id="salaryRow" style="display:none;"><span class="bd-label">給与所得（控除後）</span><span class="bd-val" id="salaryIncome">¥0</span></div>
+  <div class="bd-row" id="fxRow"><span class="bd-label">FX所得（課税対象）</span><span class="bd-val" id="fxIncome2">¥0</span></div>
+  <div class="bd-row" id="totalIncomeRow" style="display:none;"><span class="bd-label">合算課税所得</span><span class="bd-val" style="color:#c8a96e" id="totalIncome">¥0</span></div>
+  <div class="bd-row"><span class="bd-label">所得税</span><span class="bd-val" id="incomeTax">¥0</span></div>
+  <div class="bd-row"><span class="bd-label">復興特別所得税（2.1%）</span><span class="bd-val" id="specialTax">¥0</span></div>
+  <div class="bd-row" id="juminRow"><span class="bd-label">住民税（5%）</span><span class="bd-val" id="residentTax">¥0</span></div>
+  <div class="bd-row" id="juminRow2" style="display:none;"><span class="bd-label">住民税（10%）</span><span class="bd-val" id="residentTax2">¥0</span></div>
+  <div class="bd-row" id="withheldRow" style="display:none;"><span class="bd-label">源泉徴収済み税額</span><span class="bd-val green" id="withheldDisplay">−¥0</span></div>
+  <div class="bd-row total"><span class="bd-label" style="font-weight:700;color:#ccc;">税金合計</span><span class="bd-val red" id="totalTaxDisplay">¥0</span></div>
+</div>
+<div class="warn" id="warnBox" style="display:none;"><strong>⚠ 確認事項</strong><br><span id="warnText"></span></div>
+<div class="steps"><div class="steps-title">申告の流れ</div><div id="stepsContent"></div></div>
+<script>
+let mode='annual',broker='domestic';
+const months=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const grid=document.getElementById('monthGrid');
+months.forEach((_,i)=>{grid.innerHTML+=`<div class="month-item"><div class="month-label">${months[i]}</div><input class="month-input" id="m${i}" type="number" placeholder="0" oninput="calculate()"></div>`;});
+function setMode(m){mode=m;document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');document.getElementById('annualMode').style.display=m==='annual'?'':'none';document.getElementById('monthlyMode').style.display=m==='monthly'?'':'none';calculate();}
+function setBroker(b){broker=b;document.querySelectorAll('.btab').forEach(t=>t.classList.remove('active'));event.target.classList.add('active');document.getElementById('salarySection').style.display=b==='overseas'?'block':'none';document.getElementById('juminRow').style.display=b==='domestic'?'':'none';document.getElementById('juminRow2').style.display=b==='overseas'?'':'none';updateInfo();calculate();}
+function updateInfo(){document.getElementById('infoBox').innerHTML=broker==='domestic'?'<strong>国内ブローカー（GMO・SBI・DMM など）</strong><br>申告分離課税：一律 <strong>20.315%</strong>（所得税15.315% ＋ 住民税5%）<br>年間20万円超で確定申告必要。損失は3年間繰越可能。':'<strong>海外ブローカー（XM・BigBoss など）</strong><br>雑所得として<strong>総合課税</strong>：給与所得と<strong>合算</strong>して税率が決まります（5〜45% ＋ 住民税10%）<br>給与年収を入力すると正確な税額が計算できます。';}
+function getSalaryDeduction(s){if(s<=550999)return s;if(s<=1618999)return 550000;if(s<=1799999)return Math.floor(s*0.4-100000);if(s<=3599999)return Math.floor(s*0.3+80000);if(s<=6599999)return Math.floor(s*0.2+440000);if(s<=8499999)return Math.floor(s*0.1+1100000);return 1950000;}
+function calcIncomeTax(t){if(t<=1950000)return t*0.05;if(t<=3300000)return t*0.10-97500;if(t<=6950000)return t*0.20-427500;if(t<=9000000)return t*0.23-636000;if(t<=18000000)return t*0.33-1536000;if(t<=40000000)return t*0.40-2796000;return t*0.45-4796000;}
+function fmt(n){return '¥'+Math.floor(Math.max(0,n)).toLocaleString();}
+function calculate(){
+  let fxProfit=0;
+  if(mode==='annual'){fxProfit=parseFloat(document.getElementById('profitInput').value)||0;}
+  else{let total=0,wins=0,loses=0;months.forEach((_,i)=>{const v=parseFloat(document.getElementById('m'+i).value)||0;const el=document.getElementById('m'+i);el.className='month-input'+(v>0?' pos':v<0?' neg':'');total+=v;if(v>0)wins++;else if(v<0)loses++;});fxProfit=total;document.getElementById('monthTotal').textContent=(fxProfit>=0?'¥':'−¥')+Math.abs(Math.floor(fxProfit)).toLocaleString();document.getElementById('winMonths').textContent=wins+'ヶ月';document.getElementById('loseMonths').textContent=loses+'ヶ月';}
+  const ded=parseFloat(document.getElementById(mode==='annual'?'deductionInput':'deductionInput2').value)||0;
+  const taxableFX=Math.max(0,fxProfit-ded);
+  document.getElementById('taxableAmount').textContent=fmt(taxableFX);
+  document.getElementById('breakdownSection').style.display=taxableFX>0?'':'none';
+  let totalTax=0,incomeTaxAmt=0,specialTaxAmt=0,residentTaxAmt=0;
+  if(broker==='domestic'){incomeTaxAmt=taxableFX*0.15;specialTaxAmt=taxableFX*0.00315;residentTaxAmt=taxableFX*0.05;totalTax=incomeTaxAmt+specialTaxAmt+residentTaxAmt;document.getElementById('taxRate').textContent='20.315%';document.getElementById('taxRateSub').textContent='申告分離課税';document.getElementById('salaryRow').style.display='none';document.getElementById('totalIncomeRow').style.display='none';document.getElementById('addTaxCard').style.display='none';document.getElementById('withheldRow').style.display='none';document.getElementById('netSub').textContent='FX利益から税金を差し引いた手取り額';document.getElementById('netTotal').textContent=fmt(fxProfit-totalTax);}
+  else{const salary=parseFloat(document.getElementById('salaryInput').value)||0;const withheld=parseFloat(document.getElementById('withheldInput').value)||0;const salaryDed=getSalaryDeduction(salary);const salaryIncome=Math.max(0,salary-salaryDed);const basic=480000;const totalTaxable=Math.max(0,salaryIncome+taxableFX-basic);const salaryOnly=Math.max(0,salaryIncome-basic);incomeTaxAmt=Math.max(0,calcIncomeTax(totalTaxable)-calcIncomeTax(salaryOnly));specialTaxAmt=incomeTaxAmt*0.021;residentTaxAmt=taxableFX*0.10;totalTax=incomeTaxAmt+specialTaxAmt+residentTaxAmt;const eff=taxableFX>0?(totalTax/taxableFX*100).toFixed(1):0;document.getElementById('taxRate').textContent=eff+'%';document.getElementById('taxRateSub').textContent='総合課税（合算後の実効税率）';document.getElementById('salaryRow').style.display=salary>0?'':'none';document.getElementById('totalIncomeRow').style.display=salary>0?'':'none';document.getElementById('salaryIncome').textContent=fmt(salaryIncome);document.getElementById('totalIncome').textContent=fmt(totalTaxable);document.getElementById('addTaxCard').style.display=withheld>0?'':'none';document.getElementById('addTax').textContent=fmt(Math.max(0,totalTax-withheld));document.getElementById('withheldRow').style.display=withheld>0?'':'none';document.getElementById('withheldDisplay').textContent='−'+fmt(withheld);document.getElementById('netTotal').textContent=salary>0?fmt((salary-withheld)+(fxProfit-totalTax)):fmt(fxProfit-totalTax);document.getElementById('netSub').textContent=salary>0?'FX手取り ＋ 給与手取りの合計':'FX利益から税金を差し引いた手取り額';}
+  document.getElementById('incomeTax').textContent=fmt(incomeTaxAmt);document.getElementById('specialTax').textContent=fmt(specialTaxAmt);document.getElementById('residentTax').textContent=fmt(residentTaxAmt);document.getElementById('residentTax2').textContent=fmt(residentTaxAmt);document.getElementById('totalTax').textContent=fmt(totalTax);document.getElementById('totalTaxDisplay').textContent=fmt(totalTax);document.getElementById('fxIncome2').textContent=fmt(taxableFX);
+  const warn=document.getElementById('warnBox');const wt=document.getElementById('warnText');
+  if(taxableFX>=200000){warn.style.display='';wt.textContent=broker==='domestic'?'年間20万円超のため確定申告が必要です。翌年2月16日〜3月15日に申告してください。':'海外FXの利益は雑所得として給与と合算されます。確定申告が必要です。経費の領収書は必ず保管してください。';}
+  else if(taxableFX>0){warn.style.display='';wt.textContent='現時点では20万円未満ですが、年末までの損益に注意してください。';}
+  else{warn.style.display='none';}
+  const sc=document.getElementById('stepsContent');
+  if(broker==='domestic'){sc.innerHTML=`<div class="step-row"><div class="step-num">1</div><div class="step-text"><strong>年間取引報告書を取得</strong>：ブローカーのマイページからDL（1〜2月頃）</div></div><div class="step-row"><div class="step-num">2</div><div class="step-text"><strong>経費をまとめる</strong>：VPS・書籍・セミナー代の領収書を整理</div></div><div class="step-row"><div class="step-num">3</div><div class="step-text"><strong>e-Taxで申告書作成</strong>：申告分離課税の欄に入力。給与とは別枠</div></div><div class="step-row"><div class="step-num">4</div><div class="step-text"><strong>申告・納税</strong>：翌年2/16〜3/15。振替納税・コンビニ払い可</div></div>`;}
+  else{sc.innerHTML=`<div class="step-row"><div class="step-num">1</div><div class="step-text"><strong>取引履歴CSVを取得</strong>：XMなど各ブローカーのマイページからDL</div></div><div class="step-row"><div class="step-num">2</div><div class="step-text"><strong>円換算する</strong>：取引日のTTMレートで円換算（国税庁HPで確認可）</div></div><div class="step-row"><div class="step-num">3</div><div class="step-text"><strong>源泉徴収票を用意</strong>：会社からもらう年末調整後の票を手元に</div></div><div class="step-row"><div class="step-num">4</div><div class="step-text"><strong>雑所得として合算申告</strong>：給与＋FXを合算してe-Taxで入力</div></div><div class="step-row"><div class="step-num">5</div><div class="step-text"><strong>経費を忘れずに</strong>：VPS・EA費・通信費なども経費になる場合あり</div></div>`;}
+}
+updateInfo();calculate();
+</script>
+</body>
+</html>
